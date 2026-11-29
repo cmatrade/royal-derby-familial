@@ -13,8 +13,7 @@ let gameState = {
   players: {},
   horses: [],
   phase: 'betting',
-  bettingEndsAt: null,
-  lastGains: {}
+  bettingEndsAt: null
 };
 
 function generateHorses() {
@@ -24,10 +23,11 @@ function generateHorses() {
     id: i + 1,
     name,
     color: colors[i],
-    winOdds: (1.8 + Math.random() * 8).toFixed(1),
-    placeOdds: (1.3 + Math.random() * 2.5).toFixed(1),
+    winOdds: (1.8 + Math.random() * 9).toFixed(1),
+    placeOdds: (1.2 + Math.random() * 2.8).toFixed(1),
     progress: 0,
-    speed: 0.75 + Math.random() * 0.7
+    baseSpeed: 0.85 + Math.random() * 0.4,
+    currentSpeed: 0
   }));
 }
 
@@ -42,8 +42,10 @@ function getPlayersList() {
 function startBettingPhase() {
   gameState.phase = 'betting';
   gameState.horses = generateHorses();
-  gameState.lastGains = {};
-  Object.values(gameState.players).forEach(p => { p.bets = []; p.lastGain = 0; });
+  Object.values(gameState.players).forEach(p => { 
+    p.bets = []; 
+    p.lastGain = 0; 
+  });
   gameState.bettingEndsAt = Date.now() + 60000;
 
   io.emit('phase', {
@@ -55,13 +57,11 @@ function startBettingPhase() {
 
   setTimeout(() => {
     if (gameState.phase === 'betting') startCountdown();
-  }, 60000);
+  }, 55000);
 }
 
 function startCountdown() {
   gameState.phase = 'countdown';
-  io.emit('phase', { phase: 'countdown' });
-
   let count = 5;
   const interval = setInterval(() => {
     io.emit('countdown', count);
@@ -75,27 +75,45 @@ function startCountdown() {
 
 function startRace() {
   gameState.phase = 'racing';
-  gameState.horses.forEach(h => h.progress = 0);
+  gameState.horses.forEach(h => {
+    h.progress = 0;
+    h.currentSpeed = h.baseSpeed;
+  });
   io.emit('phase', { phase: 'racing' });
 
+  const raceDuration = 55000;
+  const startTime = Date.now();
+
   const interval = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    const progressRatio = Math.min(1, elapsed / raceDuration);
+
     gameState.horses.forEach(h => {
-      h.progress += h.speed * 0.015 * (0.6 + Math.random() * 0.8);
-      if (h.progress > 1.1) h.progress = 1.1;
+      const variation = 0.7 + Math.random() * 0.6;
+      h.currentSpeed = h.baseSpeed * variation;
+      h.progress = Math.min(1.15, progressRatio * h.currentSpeed * 1.1);
     });
+
     io.emit('raceProgress', gameState.horses.map(h => ({
-      id: h.id, progress: h.progress, color: h.color, name: h.name
+      id: h.id,
+      name: h.name,
+      color: h.color,
+      progress: h.progress
     })));
-  }, 150);
+  }, 200);
 
   setTimeout(() => {
     clearInterval(interval);
     finishRace();
-  }, 55000);
+  }, raceDuration);
 }
 
 function finishRace() {
-  const ranking = [...gameState.horses].sort((a, b) => b.progress - a.progress);
+  const ranking = [...gameState.horses].sort((a, b) => {
+    if (Math.abs(b.progress - a.progress) < 0.02) return Math.random() - 0.5;
+    return b.progress - a.progress;
+  });
+
   gameState.phase = 'results';
 
   Object.values(gameState.players).forEach(p => {
@@ -124,16 +142,15 @@ function finishRace() {
     players: getPlayersList()
   });
 
-  setTimeout(startBettingPhase, 10000);
+  setTimeout(startBettingPhase, 12000);
 }
 
 io.on('connection', (socket) => {
   socket.on('join', (name) => {
     if (Object.keys(gameState.players).length >= 4) {
-      socket.emit('error', 'Partie pleine');
-      return;
+      return socket.emit('error', 'Partie pleine (4 max)');
     }
-    const playerName = name || `Joueur ${Object.keys(gameState.players).length + 1}`;
+    const playerName = (name || `Joueur${Object.keys(gameState.players).length + 1}`).slice(0, 12);
     gameState.players[socket.id] = { name: playerName, points: 2000, bets: [], lastGain: 0 };
 
     socket.emit('joined', { myName: playerName });
@@ -146,7 +163,7 @@ io.on('connection', (socket) => {
         horses: gameState.horses,
         players: getPlayersList()
       });
-    } else if (!gameState.bettingEndsAt) {
+    } else if (gameState.phase === 'betting' && !gameState.bettingEndsAt) {
       startBettingPhase();
     }
   });
