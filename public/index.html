@@ -6,59 +6,55 @@
 <title>Royal Derby</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
-  :root { --accent:#00e5a0; --gold:#ffd166; --bg:#0a0e14; --selected:#ffd166; }
+  :root { --accent:#00e5a0; --gold:#ffd166; --bg:#0a0e14; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body { font-family:system-ui,sans-serif; background:var(--bg); color:#fff; overflow-x:hidden; }
-  header { background:#1a2332; padding:0.45rem 0.7rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; border-bottom:2px solid var(--accent); font-size:0.9rem; }
-  .info span { margin-right:0.7rem; font-weight:bold; }
-  .points { color:var(--accent); }
-  .gain { color:var(--gold); }
-  #timer { font-size:1rem; font-weight:bold; }
-  #playersBar { background:#111; padding:0.3rem 0.6rem; font-size:0.75rem; color:#aaa; overflow-x:auto; white-space:nowrap; }
-  #trackCanvas { width:100%; height:180px; background:linear-gradient(#1a4a32,#0d2e22); border-radius:10px; border:3px solid #8b6914; display:block; margin:0.3rem auto; }
-  .status { text-align:center; padding:0.35rem; font-size:0.9rem; background:#0a1f16; margin:0.3rem 0.5rem; border-radius:8px; }
-  .panel { padding:0.5rem; }
-  .section-title { font-weight:700; margin:0.45rem 0 0.2rem; color:var(--gold); font-size:0.85rem; }
-  .odds-row { display:grid; grid-template-columns:repeat(5,1fr); gap:0.22rem; }
-  .combo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:0.18rem; max-height:150px; overflow-y:auto; }
-  .odd-btn { background:#1a2535; border:2px solid #334; border-radius:6px; padding:0.3rem 0.05rem; text-align:center; font-size:0.72rem; }
-  .odd-btn.selected { border-color:var(--selected); background:#2a2200; box-shadow:0 0 6px var(--selected); }
+  header { background:#1a2332; padding:0.4rem 0.7rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:40; border-bottom:2px solid var(--accent); font-size:0.9rem; }
+  .points { color:var(--accent); font-weight:bold; }
+  .gain { color:var(--gold); font-weight:bold; }
+  #playersBar { background:#0d1117; padding:0.25rem 0.6rem; font-size:0.72rem; color:#9aa; overflow-x:auto; white-space:nowrap; }
+  #trackCanvas { width:100%; height:160px; background:linear-gradient(#143d2a,#0a2418); border-radius:8px; border:2px solid #8b6914; display:block; margin:0.25rem 0; }
+  .status { text-align:center; padding:0.3rem; font-size:0.85rem; background:#0a1f16; margin:0.25rem 0.4rem; border-radius:6px; }
+  .panel { padding:0.45rem; }
+  .section-title { font-weight:700; margin:0.4rem 0 0.15rem; color:var(--gold); font-size:0.82rem; }
+  .odds-row { display:grid; grid-template-columns:repeat(5,1fr); gap:0.2rem; }
+  .combo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(50px,1fr)); gap:0.15rem; max-height:140px; overflow-y:auto; }
+  .odd-btn { background:#1a2535; border:1.5px solid #334; border-radius:5px; padding:0.28rem 0; text-align:center; font-size:0.7rem; }
+  .odd-btn.selected { border-color:var(--gold); background:#2a2200; }
   .odd-btn .val { color:var(--gold); font-weight:bold; }
-  .stake-buttons { display:flex; gap:0.25rem; margin:0.45rem 0; }
-  .stake-btn { flex:1; background:#1e2a3a; color:white; padding:0.4rem; border-radius:6px; text-align:center; border:2px solid transparent; font-size:0.85rem; }
+  .stake-buttons { display:flex; gap:0.2rem; margin:0.4rem 0; }
+  .stake-btn { flex:1; background:#1e2a3a; padding:0.35rem; border-radius:5px; text-align:center; border:2px solid transparent; font-size:0.8rem; }
   .stake-btn.active { border-color:var(--accent); }
-  .join { text-align:center; padding:2rem 1rem; }
-  .join input { padding:0.7rem; width:80%; max-width:280px; border-radius:8px; border:none; margin:0.8rem 0; font-size:1rem; }
-  .join button { background:var(--accent); color:#000; padding:0.7rem 1.5rem; border:none; border-radius:8px; font-weight:bold; font-size:1rem; }
-  #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:200; align-items:center; justify-content:center; }
-  #countdownNum { font-size:7.5rem; font-weight:900; color:var(--gold); text-shadow:0 0 25px #000; }
-  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:210; align-items:center; justify-content:center; flex-direction:column; }
-  #winText { font-size:3.2rem; font-weight:900; color:var(--accent); text-shadow:0 0 15px #000; }
-  .race-text { background:#0a1f16; margin:0.3rem 0.5rem; padding:0.5rem; border-radius:8px; font-size:0.8rem; max-height:120px; overflow-y:auto; }
-  .horse-line { padding:0.12rem 0; }
+  .join { text-align:center; padding:2.5rem 1rem; }
+  .join input { padding:0.65rem; width:75%; max-width:260px; border-radius:8px; border:none; margin:0.7rem 0; font-size:1rem; }
+  .join button { background:var(--accent); color:#000; padding:0.65rem 1.4rem; border:none; border-radius:8px; font-weight:bold; }
+  #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:300; align-items:center; justify-content:center; }
+  #countdownNum { font-size:7rem; font-weight:900; color:var(--gold); }
+  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
+  #winText { font-size:3rem; font-weight:900; color:var(--accent); }
+  .race-text { background:#0a1f16; margin:0.25rem 0.4rem; padding:0.45rem; border-radius:6px; font-size:0.75rem; max-height:110px; overflow-y:auto; }
   .horse-line.leader { color:var(--gold); font-weight:bold; }
 </style>
 </head>
 <body>
 <div id="joinScreen" class="join">
-  <h1 style="font-size:1.6rem;margin-bottom:0.5rem;">🐎 Royal Derby</h1>
-  <p>Entre ton nom</p>
-  <input type="text" id="playerName" placeholder="Ton nom" maxlength="12">
+  <h1 style="font-size:1.4rem;">🐎 Royal Derby</h1>
+  <p style="margin:0.6rem 0;">Ton nom</p>
+  <input type="text" id="playerName" placeholder="Nom" maxlength="12">
   <br><button id="joinBtn">Rejoindre</button>
-  <p id="joinError" style="color:#ef476f;margin-top:0.6rem;"></p>
+  <p id="joinError" style="color:#ef476f;margin-top:0.4rem;"></p>
 </div>
 
 <div id="gameScreen" style="display:none;">
   <header>
-    <div class="info">
-      <span class="points">Pts: <span id="myPoints">2000</span></span>
-      <span class="gain">Gain: <span id="lastGain">0</span></span>
-    </div>
-    <div id="timer">--</div>
+    <span class="points">Pts: <span id="myPoints">2000</span></span>
+    <span class="gain">Gain: <span id="lastGain">0</span></span>
+    <span id="timer">--</span>
   </header>
+  <div id="playersBar">Joueurs...</div>
   <canvas id="trackCanvas"></canvas>
   <div class="race-text" id="raceText" style="display:none;"></div>
-  <div class="status" id="status">Phase de mises...</div>
+  <div class="status" id="status">Mises...</div>
   <div class="panel">
     <div class="section-title">GAGNANT</div>
     <div class="odds-row" id="winOdds"></div>
@@ -72,8 +68,8 @@
       <div class="stake-btn" data-v="50">50</div>
       <div class="stake-btn" data-v="100">100</div>
     </div>
-    <div style="font-size:0.85rem;text-align:center;">Mise : <strong id="currentStake">20</strong> pts</div>
-    <div id="currentBets" style="margin-top:0.4rem;font-size:0.8rem;color:#aaa;"></div>
+    <div style="font-size:0.75rem;text-align:center;">Mise : <strong id="currentStake">20</strong></div>
+    <div id="currentBets" style="margin-top:0.3rem;font-size:0.7rem;color:#aaa;"></div>
   </div>
 </div>
 
@@ -84,75 +80,43 @@
 const socket = io();
 let currentStake = 20;
 let horses = [];
-let audioCtx = null;
-let selectedBets = new Set();
-
-function playBeep(freq = 880, duration = 0.15) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-  osc.start(); osc.stop(audioCtx.currentTime + duration);
-}
-
-function playCrowd() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const bufferSize = audioCtx.sampleRate * 1.5;
-  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.12;
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = buffer;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'lowpass'; filter.frequency.value = 700;
-  noise.connect(filter); filter.connect(audioCtx.destination);
-  noise.start();
-  setTimeout(() => noise.stop(), 6000);
-}
+let selected = new Set();
+let myName = '';
 
 document.getElementById('joinBtn').onclick = () => {
-  const name = document.getElementById('playerName').value.trim() || 'Joueur';
-  socket.emit('join', name);
+  myName = document.getElementById('playerName').value.trim() || 'Joueur';
+  socket.emit('join', myName);
 };
 
-socket.on('error', msg => document.getElementById('joinError').textContent = msg);
+socket.on('error', m => document.getElementById('joinError').textContent = m);
 socket.on('joined', () => {
   document.getElementById('joinScreen').style.display = 'none';
   document.getElementById('gameScreen').style.display = 'block';
-  setTimeout(resize, 100);
+  setTimeout(resize, 50);
 });
 
-socket.on('phase', data => {
-  if (data.phase === 'betting') {
-    horses = data.horses;
-    selectedBets.clear();
+socket.on('phase', d => {
+  if (d.phase === 'betting') {
+    horses = d.horses || [];
+    selected.clear();
     renderOdds();
     document.getElementById('status').textContent = 'Choisis tes mises';
     document.getElementById('raceText').style.display = 'none';
-    document.getElementById('trackCanvas').style.display = 'block';
-    startTimer(data.endsAt);
-    document.getElementById('countdownOverlay').style.display = 'none';
-  } else if (data.phase === 'racing') {
+    startTimer(d.endsAt);
+  } else if (d.phase === 'racing') {
     document.getElementById('status').textContent = 'Course en cours !';
-    document.getElementById('timer').textContent = '';
     document.getElementById('raceText').style.display = 'block';
-    playCrowd();
-  } else if (data.phase === 'results') {
-    document.getElementById('status').textContent = `Gagnant : #${data.ranking[0].id} ${data.ranking[0].name}`;
+  } else if (d.phase === 'results') {
+    document.getElementById('status').textContent = `Gagnant #${d.ranking[0].id} ${d.ranking[0].name}`;
     document.getElementById('raceText').style.display = 'none';
   }
+  if (d.players) updatePlayers(d.players);
 });
 
-socket.on('countdown', num => {
-  const overlay = document.getElementById('countdownOverlay');
-  const numEl = document.getElementById('countdownNum');
-  overlay.style.display = 'flex';
-  numEl.textContent = num;
-  playBeep(num === 0 ? 440 : 880, 0.2);
-  if (num === 0) setTimeout(() => overlay.style.display = 'none', 600);
+socket.on('countdown', n => {
+  document.getElementById('countdownNum').textContent = n;
+  document.getElementById('countdownOverlay').style.display = 'flex';
+  if (n === 0) setTimeout(() => document.getElementById('countdownOverlay').style.display = 'none', 400);
 });
 
 function startTimer(endsAt) {
@@ -161,43 +125,41 @@ function startTimer(endsAt) {
     const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
     el.textContent = left + 's';
     if (left <= 0) clearInterval(iv);
-  }, 500);
+  }, 300);
 }
 
 function renderOdds() {
-  const make = (type, oddsKey) => horses.map(h => {
-    const key = `${type}-${h.id}`;
-    return `<div class="odd-btn ${selectedBets.has(key)?'selected':''}" data-type="${type}" data-ids="${h.id}" data-odds="${h[oddsKey]}" data-key="${key}">
-      <div style="color:${h.color}">#${h.id}</div><div class="val">${h[oddsKey]}</div>
+  const mk = (type, key) => horses.map(h => {
+    const id = `${type}-${h.id}`;
+    return `<div class="odd-btn ${selected.has(id)?'selected':''}" data-type="${type}" data-ids="${h.id}" data-odds="${h[key]}" data-id="${id}">
+      <div style="color:${h.color}">#${h.id}</div><div class="val">${h[key]}</div>
     </div>`;
   }).join('');
-  document.getElementById('winOdds').innerHTML = make('win', 'winOdds');
-  document.getElementById('placeOdds').innerHTML = make('place', 'placeOdds');
+  document.getElementById('winOdds').innerHTML = mk('win','winOdds');
+  document.getElementById('placeOdds').innerHTML = mk('place','placeOdds');
 
-  const combos = [];
+  let combos = '';
   for (let i = 0; i < horses.length; i++) {
-    for (let j = i + 1; j < horses.length; j++) {
-      const o = ((+horses[i].winOdds + +horses[j].winOdds) * (1.3 + Math.random()*0.8)).toFixed(1);
-      const key = `quinella-${horses[i].id}-${horses[j].id}`;
-      combos.push({a:horses[i].id, b:horses[j].id, odds:o, key});
+    for (let j = i+1; j < horses.length; j++) {
+      const o = ((+horses[i].winOdds + +horses[j].winOdds) * (1.1 + Math.random()*0.8)).toFixed(1);
+      const id = `q-${horses[i].id}-${horses[j].id}`;
+      combos += `<div class="odd-btn ${selected.has(id)?'selected':''}" data-type="quinella" data-ids="${horses[i].id},${horses[j].id}" data-odds="${o}" data-id="${id}">
+        <div>${horses[i].id}-${horses[j].id}</div><div class="val">${o}</div>
+      </div>`;
     }
   }
-  document.getElementById('quinellaOdds').innerHTML = combos.map(c => `
-    <div class="odd-btn ${selectedBets.has(c.key)?'selected':''}" data-type="quinella" data-ids="${c.a},${c.b}" data-odds="${c.odds}" data-key="${c.key}">
-      <div>${c.a}-${c.b}</div><div class="val">${c.odds}</div>
-    </div>`).join('');
+  document.getElementById('quinellaOdds').innerHTML = combos;
 
-  document.querySelectorAll('.odd-btn').forEach(btn => {
-    btn.onclick = () => {
-      const key = btn.dataset.key;
-      if (selectedBets.has(key)) selectedBets.delete(key);
-      else selectedBets.add(key);
-      btn.classList.toggle('selected');
+  document.querySelectorAll('.odd-btn').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.id;
+      selected.has(id) ? selected.delete(id) : selected.add(id);
+      b.classList.toggle('selected');
       socket.emit('placeBet', {
-        type: btn.dataset.type,
-        horses: btn.dataset.ids.split(',').map(Number),
+        type: b.dataset.type,
+        horses: b.dataset.ids.split(',').map(Number),
         stake: currentStake,
-        odds: btn.dataset.odds
+        odds: b.dataset.odds
       });
     };
   });
@@ -212,60 +174,67 @@ document.querySelectorAll('.stake-btn').forEach(b => {
   };
 });
 
-socket.on('playersUpdate', players => {
-  const me = players.find(p => p.name === document.getElementById('playerName').value.trim());
+socket.on('playersUpdate', updatePlayers);
+function updatePlayers(players) {
+  if (!players) return;
+  const me = players.find(p => p.name === myName);
   if (me) {
     document.getElementById('myPoints').textContent = me.points;
     document.getElementById('lastGain').textContent = me.lastGain || 0;
-    if (me.lastGain > 0) showWin(me.lastGain);
+    if (me.lastGain > 0) {
+      document.getElementById('winText').textContent = '+' + me.lastGain;
+      document.getElementById('winOverlay').style.display = 'flex';
+      setTimeout(() => document.getElementById('winOverlay').style.display = 'none', 2000);
+    }
   }
-});
-
-socket.on('betPlaced', data => {
-  document.getElementById('myPoints').textContent = data.points;
-  document.getElementById('currentBets').innerHTML = data.bets.map(b => 
-    `• ${b.type} ${b.horses.join('-')} (${b.stake})`).join('<br>');
-});
-
-function showWin(amount) {
-  const overlay = document.getElementById('winOverlay');
-  document.getElementById('winText').textContent = '+' + amount;
-  overlay.style.display = 'flex';
-  setTimeout(() => overlay.style.display = 'none', 2500);
+  document.getElementById('playersBar').textContent = players.map(p => `${p.name}:${p.points}`).join('  ');
 }
+
+socket.on('betConfirmed', d => {
+  document.getElementById('myPoints').textContent = d.points;
+  document.getElementById('currentBets').innerHTML = d.bets.map(b => `• ${b.type} ${b.horses.join('-')} (${b.stake})`).join('<br>');
+});
 
 const canvas = document.getElementById('trackCanvas');
 const ctx = canvas.getContext('2d');
 function resize() {
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width * 2;
-  canvas.height = rect.height * 2;
-  ctx.scale(2, 2);
+  const r = canvas.getBoundingClientRect();
+  canvas.width = r.width;
+  canvas.height = r.height;
 }
-resize(); window.addEventListener('resize', resize);
+resize();
+window.addEventListener('resize', resize);
 
 socket.on('raceProgress', data => {
-  const rect = canvas.getBoundingClientRect();
-  const W = rect.width, H = rect.height;
-  ctx.clearRect(0, 0, W*2, H*2);
-  ctx.strokeStyle = '#8b6914'; ctx.lineWidth = 10;
-  const cx = W, cy = H;
-  const rx = W * 0.32, ry = H * 0.28;
-  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI*2); ctx.stroke();
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#8b6914';
+  ctx.lineWidth = 6;
+  const cx = W / 2, cy = H / 2;
+  const rx = Math.min(W, H) * 0.36;
+  const ry = rx * 0.55;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
 
   data.forEach(h => {
-    const angle = -Math.PI/2 + h.progress * Math.PI * 2;
-    const x = cx + Math.cos(angle) * rx;
-    const y = cy + Math.sin(angle) * ry;
+    const a = -Math.PI/2 + h.progress * Math.PI * 2;
+    const x = cx + Math.cos(a) * rx;
+    const y = cy + Math.sin(a) * ry;
     ctx.fillStyle = h.color;
-    ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#000'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(h.id, x, y);
   });
 
   const sorted = [...data].sort((a,b) => b.progress - a.progress);
   document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
-    `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name || ''} — ${(h.progress*100).toFixed(0)}%</div>`
+    `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name} — ${(h.progress*100).toFixed(0)}%</div>`
   ).join('');
 });
 </script>
