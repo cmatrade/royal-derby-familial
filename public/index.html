@@ -9,33 +9,33 @@
   :root { --accent:#00e5a0; --gold:#ffd166; --bg:#0a0e14; --selected:#ffd166; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body { font-family:system-ui,sans-serif; background:var(--bg); color:#fff; overflow-x:hidden; }
-  header { background:#1a2332; padding:0.5rem 0.8rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; border-bottom:2px solid var(--accent); font-size:0.95rem; }
-  .info span { margin-right:0.8rem; font-weight:bold; }
+  header { background:#1a2332; padding:0.45rem 0.7rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; border-bottom:2px solid var(--accent); font-size:0.9rem; }
+  .info span { margin-right:0.7rem; font-weight:bold; }
   .points { color:var(--accent); }
   .gain { color:var(--gold); }
-  #timer { font-size:1.1rem; font-weight:bold; }
-  #trackCanvas { width:100%; height:200px; background:linear-gradient(#1a4a32,#0d2e22); border-radius:10px; border:3px solid #8b6914; display:block; margin:0.4rem auto; max-width:100%; }
-  .status { text-align:center; padding:0.4rem; font-size:0.95rem; background:#0a1f16; margin:0.4rem 0.6rem; border-radius:8px; }
-  .panel { padding:0.6rem; }
-  .section-title { font-weight:700; margin:0.5rem 0 0.25rem; color:var(--gold); font-size:0.9rem; }
-  .odds-row { display:grid; grid-template-columns:repeat(5,1fr); gap:0.25rem; }
-  .combo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(55px,1fr)); gap:0.2rem; max-height:160px; overflow-y:auto; }
-  .odd-btn { background:#1a2535; border:2px solid #334; border-radius:6px; padding:0.35rem 0.1rem; text-align:center; font-size:0.75rem; position:relative; }
-  .odd-btn.selected { border-color:var(--selected); background:#2a2200; box-shadow:0 0 8px var(--selected); }
+  #timer { font-size:1rem; font-weight:bold; }
+  #playersBar { background:#111; padding:0.3rem 0.6rem; font-size:0.75rem; color:#aaa; overflow-x:auto; white-space:nowrap; }
+  #trackCanvas { width:100%; height:180px; background:linear-gradient(#1a4a32,#0d2e22); border-radius:10px; border:3px solid #8b6914; display:block; margin:0.3rem auto; }
+  .status { text-align:center; padding:0.35rem; font-size:0.9rem; background:#0a1f16; margin:0.3rem 0.5rem; border-radius:8px; }
+  .panel { padding:0.5rem; }
+  .section-title { font-weight:700; margin:0.45rem 0 0.2rem; color:var(--gold); font-size:0.85rem; }
+  .odds-row { display:grid; grid-template-columns:repeat(5,1fr); gap:0.22rem; }
+  .combo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:0.18rem; max-height:150px; overflow-y:auto; }
+  .odd-btn { background:#1a2535; border:2px solid #334; border-radius:6px; padding:0.3rem 0.05rem; text-align:center; font-size:0.72rem; }
+  .odd-btn.selected { border-color:var(--selected); background:#2a2200; box-shadow:0 0 6px var(--selected); }
   .odd-btn .val { color:var(--gold); font-weight:bold; }
-  .stake-buttons { display:flex; gap:0.3rem; margin:0.5rem 0; }
-  .stake-btn { flex:1; background:#1e2a3a; color:white; padding:0.45rem; border-radius:6px; text-align:center; border:2px solid transparent; }
+  .stake-buttons { display:flex; gap:0.25rem; margin:0.45rem 0; }
+  .stake-btn { flex:1; background:#1e2a3a; color:white; padding:0.4rem; border-radius:6px; text-align:center; border:2px solid transparent; font-size:0.85rem; }
   .stake-btn.active { border-color:var(--accent); }
   .join { text-align:center; padding:2rem 1rem; }
   .join input { padding:0.7rem; width:80%; max-width:280px; border-radius:8px; border:none; margin:0.8rem 0; font-size:1rem; }
   .join button { background:var(--accent); color:#000; padding:0.7rem 1.5rem; border:none; border-radius:8px; font-weight:bold; font-size:1rem; }
-  #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; align-items:center; justify-content:center; }
-  #countdownNum { font-size:8rem; font-weight:900; color:var(--gold); text-shadow:0 0 30px #000; }
-  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:210; align-items:center; justify-content:center; flex-direction:column; }
-  #winText { font-size:3.5rem; font-weight:900; color:var(--accent); text-shadow:0 0 20px #000; animation:pop 0.4s ease; }
-  @keyframes pop { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
-  .race-text { background:#0a1f16; margin:0.4rem 0.6rem; padding:0.6rem; border-radius:8px; font-size:0.85rem; max-height:140px; overflow-y:auto; }
-  .horse-line { display:flex; justify-content:space-between; padding:0.15rem 0; }
+  #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:200; align-items:center; justify-content:center; }
+  #countdownNum { font-size:7.5rem; font-weight:900; color:var(--gold); text-shadow:0 0 25px #000; }
+  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:210; align-items:center; justify-content:center; flex-direction:column; }
+  #winText { font-size:3.2rem; font-weight:900; color:var(--accent); text-shadow:0 0 15px #000; }
+  .race-text { background:#0a1f16; margin:0.3rem 0.5rem; padding:0.5rem; border-radius:8px; font-size:0.8rem; max-height:120px; overflow-y:auto; }
+  .horse-line { padding:0.12rem 0; }
   .horse-line.leader { color:var(--gold); font-weight:bold; }
 </style>
 </head>
