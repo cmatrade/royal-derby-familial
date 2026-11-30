@@ -48,7 +48,7 @@
 
 <div id="gameScreen" style="display:none;">
   <header>
-    <span class="points">Pts: <span id="myPoints">2000</span></span>
+    <span class="points">Pts: <span id="myPoints">500</span></span>
     <span class="mises">Mises: <span id="totalMises">0</span></span>
     <span class="gain">Gain: <span id="lastGain">0</span></span>
     <span id="timer">--</span>
@@ -140,7 +140,7 @@ socket.on('phase', d => {
     document.getElementById('raceText').style.display = 'block';
     playCrowd();
   } else if (d.phase === 'results') {
-    document.getElementById('status').textContent = `Gagnant #${d.ranking[0].id} ${d.ranking[0].name}`;
+    document.getElementById('status').textContent = `1er #${d.ranking[0].id} ${d.ranking[0].name} | 2e #${d.ranking[1].id} ${d.ranking[1].name} | 3e #${d.ranking[2].id} ${d.ranking[2].name}`;
     document.getElementById('raceText').style.display = 'none';
   }
   if (d.players) updatePlayers(d.players);
@@ -187,8 +187,17 @@ function renderOdds() {
   document.querySelectorAll('.odd-btn').forEach(b => {
     b.onclick = () => {
       const id = b.dataset.id;
-      selected.has(id) ? selected.delete(id) : selected.add(id);
-      b.classList.toggle('selected');
+      if (selected.has(id)) {
+        selected.delete(id);
+        b.classList.remove('selected');
+      } else {
+        if (selected.size >= 4) {
+          alert('Maximum 4 sélections au total');
+          return;
+        }
+        selected.add(id);
+        b.classList.add('selected');
+      }
       socket.emit('placeBet', {
         type: b.dataset.type,
         horses: b.dataset.ids.split(',').map(Number),
