@@ -228,10 +228,17 @@ function updatePlayers(players) {
     if (me.lastGain > 0) {
       document.getElementById('winText').textContent = '+' + me.lastGain;
       document.getElementById('winOverlay').style.display = 'flex';
-      setTimeout(() => document.getElementById('winOverlay').style.display = 'none', 2000);
+      setTimeout(() => document.getElementById('winOverlay').style.display = 'none', 2500);
     }
   }
-  document.getElementById('playersBar').textContent = players.map(p => `${p.name}:${p.points}`).join('  ');
+  const isResults = document.getElementById('status').innerHTML.includes('RÉSULTATS');
+  if (isResults) {
+    document.getElementById('playersBar').innerHTML = players.map(p => 
+      `${p.name}: ${p.points} ${p.lastGain > 0 ? '(+' + p.lastGain + ')' : ''}`
+    ).join(' &nbsp;·&nbsp; ');
+  } else {
+    document.getElementById('playersBar').textContent = players.map(p => `${p.name}:${p.points}`).join('  ');
+  }
 }
 
 socket.on('betConfirmed', d => {
