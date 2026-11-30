@@ -26,12 +26,47 @@
   .stake-buttons { display:flex; gap:0.2rem; margin:0.4rem 0; }
   .stake-btn { flex:1; background:#1e2a3a; padding:0.35rem; border-radius:5px; text-align:center; border:2px solid transparent; font-size:0.8rem; }
   .stake-btn.active { border-color:var(--accent); }
-  .join { text-align:center; padding:2.5rem 1rem; }
-  .join input { padding:0.65rem; width:75%; max-width:260px; border-radius:8px; border:none; margin:0.7rem 0; font-size:1rem; }
-  .join button { background:var(--accent); color:#000; padding:0.65rem 1.4rem; border:none; border-radius:8px; font-weight:bold; }
+  .join { 
+    position: relative; 
+    min-height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    padding: 1.5rem; 
+    background: #0a0e14 url('/bg-join.jpg') center/cover no-repeat;
+    text-align: center;
+  }
+  .join::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+  }
+  .join > * { position: relative; z-index: 1; }
+  .join h1 { font-size: 2rem; margin: 0.5rem 0 0.3rem; text-shadow: 0 2px 8px #000; }
+  .join p { color: #eee; margin-bottom: 1rem; text-shadow: 0 1px 4px #000; }
+  .join input { 
+    padding: 0.75rem; 
+    width: 80%; 
+    max-width: 280px; 
+    border-radius: 10px; 
+    border: none; 
+    margin: 0.5rem 0; 
+    font-size: 1rem; 
+  }
+  .join button { 
+    background: var(--accent); 
+    color: #000; 
+    padding: 0.75rem 1.8rem; 
+    border: none; 
+    border-radius: 10px; 
+    font-weight: bold; 
+    font-size: 1rem; 
+    margin-top: 0.5rem;
+  }
   #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:300; align-items:center; justify-content:center; }
   #countdownNum { font-size:6.5rem; font-weight:900; color:var(--gold); }
-  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
   #resultsOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:220; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:1rem; }
   #resultsOverlay h2 { font-size:2.2rem; color:var(--gold); margin-bottom:1rem; }
   #resultsList { font-size:1.3rem; line-height:1.8; }
@@ -42,12 +77,11 @@
 </head>
 <body>
 <div id="joinScreen" class="join">
-  <img src="https://images.unsplash.com/photo-1534308143481-c55f00be8bd7?auto=format&fit=crop&w=800&q=80" alt="Chevaux de course" style="width:100%; max-width:420px; border-radius:12px; margin-bottom:1rem; box-shadow:0 8px 20px rgba(0,0,0,0.4);">
-  <h1 style="font-size:1.6rem; margin-bottom:0.3rem;">🐎 Royal Derby</h1>
-  <p style="margin:0.5rem 0 0.8rem; color:#ccc;">Saisir son nom pour rejoindre les courses</p>
+  <h1>🐎 Royal Derby</h1>
+  <p>Saisir son nom pour rejoindre la course</p>
   <input type="text" id="playerName" placeholder="Nom" maxlength="12">
   <br><button id="joinBtn">Rejoindre</button>
-  <p id="joinError" style="color:#ef476f;margin-top:0.5rem;"></p>
+  <p id="joinError" style="color:#ef476f;margin-top:0.6rem;"></p>
 </div>
 
 <div id="gameScreen" style="display:none;">
@@ -79,22 +113,22 @@
   </div>
 </div>
 
-<div id="countdownOverlay"><div id="countdownNum">5</div></div>
+<div id="countdownOverlay"><div id="countdownNum">10</div></div>
 <div id="winOverlay"><div id="winText">+0</div></div>
 <div id="resultsOverlay">
   <h2>RÉSULTATS</h2>
-<div id="resultsList"></div>
+  <div id="resultsList"></div>
 </div>
 
 <script>
 const socket = io();
-let isResultsPhase = false;
 let currentStake = 20;
 let horses = [];
 let selected = new Set();
 let myName = '';
 let audioCtx = null;
 let horsePositions = {};
+let isResultsPhase = false;
 
 function playBeep(freq = 880, duration = 0.12) {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -136,6 +170,7 @@ socket.on('joined', () => {
 
 socket.on('phase', d => {
   if (d.phase === 'betting') {
+    isResultsPhase = false;
     horses = d.horses || [];
     selected.clear();
     horsePositions = {};
@@ -145,41 +180,42 @@ socket.on('phase', d => {
     document.getElementById('totalMises').textContent = '0';
     startTimer(d.endsAt);
   } else if (d.phase === 'racing') {
+    isResultsPhase = false;
     document.getElementById('status').textContent = 'Course en cours !';
     document.getElementById('raceText').style.display = 'block';
     playCrowd();
   } else if (d.phase === 'results') {
-  isResultsPhase = true;
-  document.getElementById('status').innerHTML = `
-    <strong>COURSE</strong><br>
-    1er : #${d.ranking[0].id} ${d.ranking[0].name}<br>
-    2e : #${d.ranking[1].id} ${d.ranking[1].name}<br>
-    3e : #${d.ranking[2].id} ${d.ranking[2].name}
-  `;
-  document.getElementById('raceText').style.display = 'none';
+    isResultsPhase = true;
+    document.getElementById('status').innerHTML = `
+      <strong>RÉSULTATS</strong><br>
+      1er : #${d.ranking[0].id} ${d.ranking[0].name}<br>
+      2e : #${d.ranking[1].id} ${d.ranking[1].name}<br>
+      3e : #${d.ranking[2].id} ${d.ranking[2].name}
+    `;
+    document.getElementById('raceText').style.display = 'none';
 
-  const overlay = document.getElementById('resultsOverlay');
-  const list = document.getElementById('resultsList');
-  let html = `<div style="margin-bottom:1rem; font-size:1.4rem;">
-    1er #${d.ranking[0].id} ${d.ranking[0].name}<br>
-    2e #${d.ranking[1].id} ${d.ranking[1].name}<br>
-    3e #${d.ranking[2].id} ${d.ranking[2].name}
-  </div>`;
-  if (d.players) {
-    html += d.players.map(p => 
-      `<div>${p.name} : ${p.points} pts ${p.lastGain > 0 ? '<span style="color:#00e5a0;">(+' + p.lastGain + ')</span>' : ''}</div>`
-    ).join('');
+    const overlay = document.getElementById('resultsOverlay');
+    const list = document.getElementById('resultsList');
+    let html = `<div style="margin-bottom:1rem; font-size:1.4rem;">
+      1er #${d.ranking[0].id} ${d.ranking[0].name}<br>
+      2e #${d.ranking[1].id} ${d.ranking[1].name}<br>
+      3e #${d.ranking[2].id} ${d.ranking[2].name}
+    </div>`;
+    if (d.players) {
+      html += d.players.map(p => 
+        `<div>${p.name} : ${p.points} pts ${p.lastGain > 0 ? '<span style="color:#00e5a0;">(+' + p.lastGain + ')</span>' : ''}</div>`
+      ).join('');
+    }
+    list.innerHTML = html;
+    overlay.style.display = 'flex';
+
+    setTimeout(() => {
+      list.innerHTML = '<div style="font-size:1.6rem; color:#ccc;">Préparation de la prochaine course...</div>';
+    }, 8000);
+    setTimeout(() => {
+      overlay.style.display = 'none';
+    }, 12000);
   }
-  list.innerHTML = html;
-  overlay.style.display = 'flex';
-
-  setTimeout(() => {
-    list.innerHTML = '<div style="font-size:1.6rem; color:#ccc;">Préparation de la prochaine course...</div>';
-  }, 8000);
-  setTimeout(() => {
-    overlay.style.display = 'none';
-  }, 12000);
-}
   if (d.players) updatePlayers(d.players);
 });
 
