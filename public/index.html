@@ -69,9 +69,8 @@
   #countdownNum { font-size:6.5rem; font-weight:900; color:var(--gold); }
   #resultsOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:220; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:1rem; }
   #resultsOverlay h2 { font-size:2.2rem; color:var(--gold); margin-bottom:1rem; }
-  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
   #resultsList { font-size:1.3rem; line-height:1.8; }
-  #winText { font-size:3rem; font-weight:900; color:var(--accent); }
+  #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
   .race-text { background:#0a1f16; margin:0.25rem 0.4rem; padding:0.45rem; border-radius:6px; font-size:0.75rem; max-height:110px; overflow-y:auto; }
   .horse-line.leader { color:var(--gold); font-weight:bold; }
 </style>
@@ -80,7 +79,7 @@
 <div id="joinScreen" class="join">
   <h1>🐎 Royal Derby</h1>
   <p>Saisir son nom pour rejoindre la course</p>
-  <input type="text" id="playerName" placeholder="Nom" maxlength="12">
+  <input type="text" id="playerName" placeholder="Ton nom" maxlength="12">
   <br><button id="joinBtn">Rejoindre</button>
   <p id="joinError" style="color:#ef476f;margin-top:0.6rem;"></p>
 </div>
@@ -179,6 +178,7 @@ socket.on('phase', d => {
     document.getElementById('status').textContent = 'Choisis tes mises';
     document.getElementById('raceText').style.display = 'none';
     document.getElementById('totalMises').textContent = '0';
+    clearTrack();
     startTimer(d.endsAt);
   } else if (d.phase === 'racing') {
     isResultsPhase = false;
@@ -211,6 +211,7 @@ socket.on('phase', d => {
     overlay.style.display = 'flex';
 
     setTimeout(() => {
+      document.getElementById('resultsOverlay').querySelector('h2').textContent = 'À venir';
       list.innerHTML = '<div style="font-size:1.6rem; color:#ccc;">Préparation de la prochaine course...</div>';
     }, 8000);
     setTimeout(() => {
@@ -264,6 +265,13 @@ function renderOdds() {
       if (selected.has(id)) {
         selected.delete(id);
         b.classList.remove('selected');
+        socket.emit('placeBet', {
+          type: b.dataset.type,
+          horses: b.dataset.ids.split(',').map(Number),
+          stake: currentStake,
+          odds: b.dataset.odds,
+          remove: true
+        });
       } else {
         if (selected.size >= 4) {
           alert('Maximum 4 sélections au total');
@@ -271,13 +279,13 @@ function renderOdds() {
         }
         selected.add(id);
         b.classList.add('selected');
+        socket.emit('placeBet', {
+          type: b.dataset.type,
+          horses: b.dataset.ids.split(',').map(Number),
+          stake: currentStake,
+          odds: b.dataset.odds
+        });
       }
-      socket.emit('placeBet', {
-        type: b.dataset.type,
-        horses: b.dataset.ids.split(',').map(Number),
-        stake: currentStake,
-        odds: b.dataset.odds
-      });
     };
   });
 }
@@ -329,6 +337,25 @@ function resize() {
 }
 resize();
 window.addEventListener('resize', resize);
+clearTrack();
+
+function clearTrack() {
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#8b6914';
+  ctx.lineWidth = 6;
+  const cx = W / 2, cy = H / 2;
+  const rx = Math.min(W * 0.38, H * 0.42);
+  const ry = rx * 0.52;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#aaa';
+  ctx.font = '14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Préparation de la course', cx, cy);
+}
 
 socket.on('raceProgress', data => {
   const W = canvas.width, H = canvas.height;
