@@ -57,12 +57,12 @@ function startBettingPhase() {
 
   setTimeout(() => {
     if (gameState.phase === 'betting') startCountdown();
-  }, 55000);
+  }, 50000);
 }
 
 function startCountdown() {
   gameState.phase = 'countdown';
-  let count = 5;
+  let count = 10;
   const timer = setInterval(() => {
     io.emit('countdown', count);
     count--;
