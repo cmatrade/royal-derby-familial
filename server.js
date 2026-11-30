@@ -90,8 +90,8 @@ function startRace() {
 
     gameState.horses.forEach(h => {
       const variation = 0.85 + Math.random() * 0.3;
-      h.progress += h.speed * variation * 0.0018;
-      if (h.progress > 1.12) h.progress = 1.12;
+      h.progress += h.speed * variation * 0.0035;
+      if (h.progress > 1.05) h.progress = 1.05;
     });
 
     io.emit('raceProgress', gameState.horses.map(h => ({
@@ -161,6 +161,8 @@ io.on('connection', (socket) => {
         horses: gameState.horses,
         players: getPlayersList()
       });
+    } else if (gameState.phase === 'betting') {
+      startBettingPhase();
     }
   });
 
