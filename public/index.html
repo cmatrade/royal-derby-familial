@@ -30,7 +30,7 @@
   .join input { padding:0.65rem; width:75%; max-width:260px; border-radius:8px; border:none; margin:0.7rem 0; font-size:1rem; }
   .join button { background:var(--accent); color:#000; padding:0.65rem 1.4rem; border:none; border-radius:8px; font-weight:bold; }
   #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:300; align-items:center; justify-content:center; }
-  #countdownNum { font-size:7rem; font-weight:900; color:var(--gold); }
+  #countdownNum { font-size:6.5rem; font-weight:900; color:var(--gold); }
   #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
   #winText { font-size:3rem; font-weight:900; color:var(--accent); }
   .race-text { background:#0a1f16; margin:0.25rem 0.4rem; padding:0.45rem; border-radius:6px; font-size:0.75rem; max-height:110px; overflow-y:auto; }
@@ -39,11 +39,12 @@
 </head>
 <body>
 <div id="joinScreen" class="join">
-  <h1 style="font-size:1.4rem;">🐎 Royal Derby</h1>
-  <p style="margin:0.6rem 0;">Ton nom</p>
-  <input type="text" id="playerName" placeholder="Nom" maxlength="12">
+  <img src="https://images.unsplash.com/photo-1534308143481-c55f00be8bd7?auto=format&fit=crop&w=800&q=80" alt="Chevaux de course" style="width:100%; max-width:420px; border-radius:12px; margin-bottom:1rem; box-shadow:0 8px 20px rgba(0,0,0,0.4);">
+  <h1 style="font-size:1.6rem; margin-bottom:0.3rem;">🐎 Royal Derby</h1>
+  <p style="margin:0.5rem 0 0.8rem; color:#ccc;">Entre ton nom pour rejoindre</p>
+  <input type="text" id="playerName" placeholder="Ton nom" maxlength="12">
   <br><button id="joinBtn">Rejoindre</button>
-  <p id="joinError" style="color:#ef476f;margin-top:0.4rem;"></p>
+  <p id="joinError" style="color:#ef476f;margin-top:0.5rem;"></p>
 </div>
 
 <div id="gameScreen" style="display:none;">
