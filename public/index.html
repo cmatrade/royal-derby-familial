@@ -149,9 +149,37 @@ socket.on('phase', d => {
     document.getElementById('raceText').style.display = 'block';
     playCrowd();
   } else if (d.phase === 'results') {
-    document.getElementById('status').textContent = `1er #${d.ranking[0].id} ${d.ranking[0].name} | 2e #${d.ranking[1].id} ${d.ranking[1].name} | 3e #${d.ranking[2].id} ${d.ranking[2].name}`;
-    document.getElementById('raceText').style.display = 'none';
+  isResultsPhase = true;
+  document.getElementById('status').innerHTML = `
+    <strong>RÉSULTATS</strong><br>
+    1er : #${d.ranking[0].id} ${d.ranking[0].name}<br>
+    2e : #${d.ranking[1].id} ${d.ranking[1].name}<br>
+    3e : #${d.ranking[2].id} ${d.ranking[2].name}
+  `;
+  document.getElementById('raceText').style.display = 'none';
+
+  const overlay = document.getElementById('resultsOverlay');
+  const list = document.getElementById('resultsList');
+  let html = `<div style="margin-bottom:1rem; font-size:1.4rem;">
+    1er #${d.ranking[0].id} ${d.ranking[0].name}<br>
+    2e #${d.ranking[1].id} ${d.ranking[1].name}<br>
+    3e #${d.ranking[2].id} ${d.ranking[2].name}
+  </div>`;
+  if (d.players) {
+    html += d.players.map(p => 
+      `<div>${p.name} : ${p.points} pts ${p.lastGain > 0 ? '<span style="color:#00e5a0;">(+' + p.lastGain + ')</span>' : ''}</div>`
+    ).join('');
   }
+  list.innerHTML = html;
+  overlay.style.display = 'flex';
+
+  setTimeout(() => {
+    list.innerHTML = '<div style="font-size:1.6rem; color:#ccc;">Préparation de la prochaine course...</div>';
+  }, 8000);
+  setTimeout(() => {
+    overlay.style.display = 'none';
+  }, 12000);
+}
   if (d.players) updatePlayers(d.players);
 });
 
