@@ -20,7 +20,7 @@ function generateHorses() {
   const names = ["Éclair","Tonnerre","Vent Fou","Comète","Foudre","Tempête","Ouragan","Flèche","Étoile","Lune"];
   const colors = ["#ff6b35","#00e5a0","#ffd166","#4ecdc4","#ff9f1c","#ef476f","#2ec4b6","#f72585","#7209b7","#3a86ff"];
   return names.map((name, i) => {
-    const strength = 0.82 + Math.random() * 0.35; // odds influence reduced
+    const strength = 0.82 + Math.random() * 0.35;
     return {
       id: i + 1,
       name,
@@ -75,7 +75,10 @@ function startCountdown() {
 
 function startRace() {
   gameState.phase = 'racing';
-  gameState.horses.forEach(h => h.progress = 0);
+  gameState.horses.forEach(h => {
+    h.progress = 0;
+    h.speed = h.strength * (0.85 + Math.random() * 0.3);
+  });
   io.emit('phase', { phase: 'racing' });
 
   const duration = 50000;
@@ -83,11 +86,12 @@ function startRace() {
 
   const interval = setInterval(() => {
     const elapsed = Date.now() - start;
-    const ratio = Math.min(1.05, elapsed / duration);
+    const dt = 0.18;
 
     gameState.horses.forEach(h => {
-      const noise = 0.55 + Math.random() * 0.9;
-      h.progress = Math.min(1.25, ratio * h.strength * noise);
+      const variation = 0.85 + Math.random() * 0.3;
+      h.progress += h.speed * variation * 0.0018;
+      if (h.progress > 1.12) h.progress = 1.12;
     });
 
     io.emit('raceProgress', gameState.horses.map(h => ({
