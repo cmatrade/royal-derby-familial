@@ -265,7 +265,11 @@ socket.on('raceProgress', data => {
   data.forEach(h => {
     const targetAngle = -Math.PI/2 + h.progress * Math.PI * 2;
     if (!horsePositions[h.id]) horsePositions[h.id] = targetAngle;
-    horsePositions[h.id] += (targetAngle - horsePositions[h.id]) * 0.35;
+    let diff = targetAngle - horsePositions[h.id];
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    if (diff > 0) {
+      horsePositions[h.id] += diff * 0.4;
+    }
 
     const x = cx + Math.cos(horsePositions[h.id]) * rx;
     const y = cy + Math.sin(horsePositions[h.id]) * ry;
