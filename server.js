@@ -19,23 +19,24 @@ let gameState = {
 function generateHorses() {
   const names = ["Éclair","Tonnerre","Vent Fou","Comète","Foudre","Tempête","Ouragan","Flèche","Étoile","Lune"];
   const colors = ["#ff6b35","#00e5a0","#ffd166","#4ecdc4","#ff9f1c","#ef476f","#2ec4b6","#f72585","#7209b7","#3a86ff"];
-  return names.map((name, i) => ({
-    id: i + 1,
-    name,
-    color: colors[i],
-    winOdds: (1.6 + Math.random() * 10).toFixed(1),
-    placeOdds: (1.2 + Math.random() * 3).toFixed(1),
-    progress: 0,
-    speedFactor: 0.75 + Math.random() * 0.55
-  }));
+  return names.map((name, i) => {
+    const strength = 0.82 + Math.random() * 0.35; // odds influence reduced
+    return {
+      id: i + 1,
+      name,
+      color: colors[i],
+      winOdds: (1.4 + (1.2 / strength) + Math.random() * 2).toFixed(1),
+      placeOdds: (1.15 + (0.6 / strength) + Math.random() * 1.2).toFixed(1),
+      progress: 0,
+      strength
+    };
+  });
 }
 
 function getPlayersList() {
-  return Object.values(gameState.players).map(p => ({
-    name: p.name,
-    points: p.points,
-    lastGain: p.lastGain || 0
-  }));
+  return Object.values(gameState.players)
+    .map(p => ({ name: p.name, points: p.points, lastGain: p.lastGain || 0 }))
+    .sort((a, b) => b.points - a.points);
 }
 
 function startBettingPhase() {
@@ -85,8 +86,8 @@ function startRace() {
     const ratio = Math.min(1.05, elapsed / duration);
 
     gameState.horses.forEach(h => {
-      const noise = 0.65 + Math.random() * 0.7;
-      h.progress = Math.min(1.2, ratio * h.speedFactor * noise);
+      const noise = 0.55 + Math.random() * 0.9;
+      h.progress = Math.min(1.25, ratio * h.strength * noise);
     });
 
     io.emit('raceProgress', gameState.horses.map(h => ({
@@ -126,11 +127,11 @@ function finishRace() {
 
   io.emit('phase', {
     phase: 'results',
-    ranking: ranking.slice(0, 5).map(h => ({ id: h.id, name: h.name })),
+    ranking: ranking.slice(0, 3).map(h => ({ id: h.id, name: h.name })),
     players: getPlayersList()
   });
 
-  setTimeout(startBettingPhase, 10000);
+  setTimeout(startBettingPhase, 12000);
 }
 
 io.on('connection', (socket) => {
@@ -141,7 +142,7 @@ io.on('connection', (socket) => {
     const playerName = (name || 'Joueur').slice(0, 12);
     gameState.players[socket.id] = {
       name: playerName,
-      points: 2000,
+      points: 500,
       bets: [],
       lastGain: 0
     };
