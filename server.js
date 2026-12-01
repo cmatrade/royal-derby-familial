@@ -75,29 +75,31 @@ function startCountdown() {
 
 function startRace() {
   gameState.phase = 'racing';
+  gameState.finishOrder = [];
   gameState.horses.forEach(h => {
     h.progress = 0;
-    h.speed = h.strength * (0.85 + Math.random() * 0.3);
+    h.finished = false;
+    h.speed = h.strength * (0.75 + Math.random() * 0.45);
   });
   io.emit('phase', { phase: 'racing' });
 
-  const duration = 50000;
-  const start = Date.now();
-
+  const duration = 70000;
   const interval = setInterval(() => {
-    const elapsed = Date.now() - start;
-    const dt = 0.18;
-
     gameState.horses.forEach(h => {
-      const variation = 0.85 + Math.random() * 0.3;
-      h.progress += h.speed * variation * 0.0035;
-      if (h.progress > 1.05) h.progress = 1.05;
+      if (h.finished) return;
+      const variation = 0.7 + Math.random() * 0.6;
+      h.progress += h.speed * variation * 0.0024;
+      if (h.progress >= 1.0 && !h.finished) {
+        h.finished = true;
+        h.finishProgress = h.progress;
+        gameState.finishOrder.push(h.id);
+      }
     });
 
     io.emit('raceProgress', gameState.horses.map(h => ({
-      id: h.id, name: h.name, color: h.color, progress: h.progress
+      id: h.id, name: h.name, color: h.color, progress: Math.min(h.progress, 1.15), finished: h.finished
     })));
-  }, 180);
+  }, 150);
 
   setTimeout(() => {
     clearInterval(interval);
@@ -106,7 +108,12 @@ function startRace() {
 }
 
 function finishRace() {
-  const ranking = [...gameState.horses].sort((a, b) => b.progress - a.progress);
+  const finished = gameState.finishOrder.map(id => gameState.horses.find(h => h.id === id));
+  const notFinished = gameState.horses
+    .filter(h => !h.finished)
+    .sort((a, b) => b.progress - a.progress);
+  const ranking = [...finished, ...notFinished];
+
   gameState.phase = 'results';
 
   Object.values(gameState.players).forEach(p => {
@@ -167,27 +174,27 @@ io.on('connection', (socket) => {
   });
 
   socket.on('placeBet', (bet) => {
-  const player = gameState.players[socket.id];
-  if (!player || gameState.phase !== 'betting') return;
+    const player = gameState.players[socket.id];
+    if (!player || gameState.phase !== 'betting') return;
 
-  if (bet.remove) {
-    const idx = player.bets.findIndex(b => 
-      b.type === bet.type && 
-      JSON.stringify(b.horses) === JSON.stringify(bet.horses)
-    );
-    if (idx !== -1) {
-      player.points += player.bets[idx].stake;
-      player.bets.splice(idx, 1);
+    if (bet.remove) {
+      const idx = player.bets.findIndex(b => 
+        b.type === bet.type && 
+        JSON.stringify(b.horses) === JSON.stringify(bet.horses)
+      );
+      if (idx !== -1) {
+        player.points += player.bets[idx].stake;
+        player.bets.splice(idx, 1);
+      }
+    } else {
+      if (bet.stake > player.points) return socket.emit('error', 'Pas assez de points');
+      player.points -= bet.stake;
+      player.bets.push(bet);
     }
-  } else {
-    if (bet.stake > player.points) return socket.emit('error', 'Pas assez de points');
-    player.points -= bet.stake;
-    player.bets.push(bet);
-  }
 
-  socket.emit('betConfirmed', { points: player.points, bets: player.bets });
-  io.emit('playersUpdate', getPlayersList());
-});
+    socket.emit('betConfirmed', { points: player.points, bets: player.bets });
+    io.emit('playersUpdate', getPlayersList());
+  });
 
   socket.on('disconnect', () => {
     delete gameState.players[socket.id];
