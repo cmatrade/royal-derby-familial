@@ -73,16 +73,6 @@ function startCountdown() {
   }, 1000);
 }
 
-function startRace() {
-  gameState.phase = 'racing';
-  gameState.finishOrder = [];
-  gameState.horses.forEach(h => {
-    h.progress = 0;
-    h.finished = false;
-    h.speed = h.strength * (0.75 + Math.random() * 0.45);
-  });
-  io.emit('phase', { phase: 'racing' });
-
   const duration = 70000;
   const interval = setInterval(() => {
     gameState.horses.forEach(h => {
@@ -91,19 +81,24 @@ function startRace() {
       h.progress += h.speed * variation * 0.0038;
       if (h.progress >= 1.25 && !h.finished) {
         h.finished = true;
-        h.finishProgress = h.progress;
         gameState.finishOrder.push(h.id);
       }
     });
 
     io.emit('raceProgress', gameState.horses.map(h => ({
-      id: h.id, name: h.name, color: h.color, progress: Math.min(h.progress, 1.15), finished: h.finished
+      id: h.id, name: h.name, color: h.color, progress: Math.min(h.progress, 1.3), finished: h.finished
     })));
+
+    // Fin anticipée dès que les 3 premiers sont arrivés
+    if (gameState.finishOrder.length >= 3) {
+      clearInterval(interval);
+      setTimeout(finishRace, 2500);
+    }
   }, 150);
 
   setTimeout(() => {
     clearInterval(interval);
-    finishRace();
+    if (gameState.phase === 'racing') finishRace();
   }, duration);
 }
 
