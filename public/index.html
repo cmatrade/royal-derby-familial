@@ -408,15 +408,18 @@ socket.on('raceProgress', data => {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  data.forEach(h => {
-    const visualProgress = h.progress % 1;
+    data.forEach(h => {
+    let visualProgress = h.progress;
+    if (h.finished) visualProgress = 1.0;
+    else visualProgress = h.progress % 1;
+
     const targetAngle = -Math.PI/2 + visualProgress * Math.PI * 2;
     if (!horsePositions[h.id]) horsePositions[h.id] = targetAngle;
     let diff = targetAngle - horsePositions[h.id];
     if (diff < -Math.PI) diff += Math.PI * 2;
     if (diff > Math.PI) diff -= Math.PI * 2;
     if (Math.abs(diff) > 0.01) {
-      horsePositions[h.id] += diff * 0.5;
+      horsePositions[h.id] += diff * 0.55;
     }
 
     const x = cx + Math.cos(horsePositions[h.id]) * rx;
@@ -432,9 +435,14 @@ socket.on('raceProgress', data => {
     ctx.fillText(h.id, x, y);
   });
 
-    const sorted = [...data].sort((a,b) => {
-    if (a.finished && !b.finished) return -1;
-    if (!a.finished && b.finished) return 1;
+  const finishedIds = data.filter(h => h.finished).map(h => h.id);
+  const sorted = [...data].sort((a, b) => {
+    const aFin = a.finished ? 0 : 1;
+    const bFin = b.finished ? 0 : 1;
+    if (aFin !== bFin) return aFin - bFin;
+    if (a.finished && b.finished) {
+      return finishedIds.indexOf(a.id) - finishedIds.indexOf(b.id);
+    }
     return b.progress - a.progress;
   });
   document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
