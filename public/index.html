@@ -334,10 +334,10 @@ function resize() {
   const r = canvas.getBoundingClientRect();
   canvas.width = r.width;
   canvas.height = r.height;
+  clearTrack();
 }
 resize();
 window.addEventListener('resize', resize);
-clearTrack();
 
 function clearTrack() {
   const W = canvas.width, H = canvas.height;
@@ -352,24 +352,28 @@ function clearTrack() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Ligne d'arrivée en pointillé
-  ctx.setLineDash([6, 4]);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 3;
+  // Ligne d'arrivée
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 4;
   const finishAngle = -Math.PI / 2;
-  const fx1 = cx + Math.cos(finishAngle) * (rx - 18);
-  const fy1 = cy + Math.sin(finishAngle) * (ry - 12);
-  const fx2 = cx + Math.cos(finishAngle) * (rx + 18);
-  const fy2 = cy + Math.sin(finishAngle) * (ry + 12);
   ctx.beginPath();
-  ctx.moveTo(fx1, fy1);
-  ctx.lineTo(fx2, fy2);
+  ctx.moveTo(cx + Math.cos(finishAngle) * (rx - 20), cy + Math.sin(finishAngle) * (ry - 14));
+  ctx.lineTo(cx + Math.cos(finishAngle) * (rx + 20), cy + Math.sin(finishAngle) * (ry + 14));
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#aaa';
-  ctx.font = '14px sans-serif';
+
+  const ads = [
+    "Température : 18°C — Piste souple",
+    "Vent faible — Conditions idéales",
+    "Humidité 62% — Bonne adhérence",
+    "Soleil — Visibilité parfaite",
+    "Piste en herbe — Excellent état"
+  ];
+  ctx.fillStyle = '#ddd';
+  ctx.font = '13px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Préparation de la course', cx, cy);
+  ctx.fillText(ads[Math.floor(Date.now() / 4000) % ads.length], cx, cy);
 }
 
 socket.on('raceProgress', data => {
