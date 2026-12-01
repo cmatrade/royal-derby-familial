@@ -88,8 +88,8 @@ function startRace() {
     gameState.horses.forEach(h => {
       if (h.finished) return;
       const variation = 0.7 + Math.random() * 0.6;
-      h.progress += h.speed * variation * 0.0016;
-      if (h.progress >= 1.0 && !h.finished) {
+      h.progress += h.speed * variation * 0.0038;
+      if (h.progress >= 1.25 && !h.finished) {
         h.finished = true;
         h.finishProgress = h.progress;
         gameState.finishOrder.push(h.id);
