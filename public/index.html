@@ -383,37 +383,60 @@ function clearTrack() {
 }
 
 socket.on('raceProgress', data => {
-  const W = canvas.width, H = canvas.height;
+    const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
   ctx.strokeStyle = '#8b6914';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 10;
   const cx = W / 2, cy = H / 2;
-  const rx = Math.min(W * 0.38, H * 0.42);
-  const ry = rx * 0.52;
+  const rx = Math.min(W * 0.42, H * 0.46);
+  const ry = rx * 0.55;
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Ligne d'arrivée (toujours visible)
+  ctx.setLineDash([8, 6]);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  const finishAngle = -Math.PI / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(finishAngle) * (rx - 22), cy + Math.sin(finishAngle) * (ry - 16));
+  ctx.lineTo(cx + Math.cos(finishAngle) * (rx + 22), cy + Math.sin(finishAngle) * (ry + 16));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
   data.forEach(h => {
-    const targetAngle = -Math.PI/2 + h.progress * Math.PI * 2;
+    const visualProgress = h.progress % 1;
+    const targetAngle = -Math.PI/2 + visualProgress * Math.PI * 2;
     if (!horsePositions[h.id]) horsePositions[h.id] = targetAngle;
     let diff = targetAngle - horsePositions[h.id];
     if (diff < -Math.PI) diff += Math.PI * 2;
-    if (diff > 0) {
-      horsePositions[h.id] += diff * 0.4;
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (Math.abs(diff) > 0.01) {
+      horsePositions[h.id] += diff * 0.5;
     }
 
     const x = cx + Math.cos(horsePositions[h.id]) * rx;
     const y = cy + Math.sin(horsePositions[h.id]) * ry;
     ctx.fillStyle = h.color;
     ctx.beginPath();
-    ctx.arc(x, y, 7, 0, Math.PI*2);
+    ctx.arc(x, y, 11, 0, Math.PI*2);
     ctx.fill();
     ctx.fillStyle = '#000';
-    ctx.font = 'bold 8px sans-serif';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(h.id, x, y);
+  });
+
+  const sorted = [...data].sort((a,b) => {
+    if (a.finished && !b.finished) return -1;
+    if (!a.finished && b.finished) return 1;
+    return b.progress - a.progress;
+  });
+  document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
+    `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name} — ${(h.progress*100).toFixed(0)}%</div>`
+  ).join('');
   });
 
   const sorted = [...data].sort((a,b) => b.progress - a.progress);
