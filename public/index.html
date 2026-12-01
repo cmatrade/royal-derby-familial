@@ -342,8 +342,10 @@ resize();
 window.addEventListener('resize', resize);
 
 function clearTrack() {
+  if (!canvas || !ctx) return;
   const W = canvas.width, H = canvas.height;
   if (!W || !H) return;
+
   ctx.clearRect(0, 0, W, H);
   ctx.strokeStyle = '#8b6914';
   ctx.lineWidth = 10;
@@ -383,7 +385,6 @@ function clearTrack() {
   ctx.textAlign = 'center';
   ctx.fillText(ad, W/2, H - 13);
 }
-
 socket.on('raceProgress', data => {
     const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
