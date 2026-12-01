@@ -420,7 +420,7 @@ socket.on('raceProgress', data => {
 
     data.forEach(h => {
     let visualProgress = h.progress;
-    if (h.finished) visualProgress = 1.0;
+    if (h.finished) visualProgress = 1.25;
     else visualProgress = h.progress % 1;
 
     const targetAngle = -Math.PI/2 + visualProgress * Math.PI * 2;
