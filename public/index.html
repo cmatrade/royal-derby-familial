@@ -351,6 +351,21 @@ function clearTrack() {
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
+
+  // Ligne d'arrivée en pointillé
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  const finishAngle = -Math.PI / 2;
+  const fx1 = cx + Math.cos(finishAngle) * (rx - 18);
+  const fy1 = cy + Math.sin(finishAngle) * (ry - 12);
+  const fx2 = cx + Math.cos(finishAngle) * (rx + 18);
+  const fy2 = cy + Math.sin(finishAngle) * (ry + 12);
+  ctx.beginPath();
+  ctx.moveTo(fx1, fy1);
+  ctx.lineTo(fx2, fy2);
+  ctx.stroke();
+  ctx.setLineDash([]);
   ctx.fillStyle = '#aaa';
   ctx.font = '14px sans-serif';
   ctx.textAlign = 'center';
