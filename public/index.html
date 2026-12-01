@@ -432,17 +432,11 @@ socket.on('raceProgress', data => {
     ctx.fillText(h.id, x, y);
   });
 
-  const sorted = [...data].sort((a,b) => {
+    const sorted = [...data].sort((a,b) => {
     if (a.finished && !b.finished) return -1;
     if (!a.finished && b.finished) return 1;
     return b.progress - a.progress;
   });
-  document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
-    `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name} — ${(h.progress*100).toFixed(0)}%</div>`
-  ).join('');
-  });
-
-  const sorted = [...data].sort((a,b) => b.progress - a.progress);
   document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
     `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name} — ${(h.progress*100).toFixed(0)}%</div>`
   ).join('');
