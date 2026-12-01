@@ -73,6 +73,16 @@ function startCountdown() {
   }, 1000);
 }
 
+  function startRace() {
+  gameState.phase = 'racing';
+  gameState.finishOrder = [];
+  gameState.horses.forEach(h => {
+    h.progress = 0;
+    h.finished = false;
+    h.speed = h.strength * (0.75 + Math.random() * 0.45);
+  });
+  io.emit('phase', { phase: 'racing' });
+
   const duration = 70000;
   const interval = setInterval(() => {
     gameState.horses.forEach(h => {
