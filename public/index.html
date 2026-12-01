@@ -329,11 +329,13 @@ socket.on('betConfirmed', d => {
 });
 
 const canvas = document.getElementById('trackCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas ? canvas.getContext('2d') : null;
+
 function resize() {
+  if (!canvas || !ctx) return;
   const r = canvas.getBoundingClientRect();
-  canvas.width = r.width;
-  canvas.height = r.height;
+  canvas.width = r.width || 300;
+  canvas.height = r.height || 160;
   clearTrack();
 }
 resize();
