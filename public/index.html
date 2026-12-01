@@ -356,11 +356,21 @@ function clearTrack() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Ligne d'arrivée
-  ctx.setLineDash([8, 6]);
+    // Ligne de départ (en haut)
+  ctx.setLineDash([6, 4]);
   ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  const startAngle = -Math.PI / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(startAngle) * (rx - 18), cy + Math.sin(startAngle) * (ry - 12));
+  ctx.lineTo(cx + Math.cos(startAngle) * (rx + 18), cy + Math.sin(startAngle) * (ry + 12));
+  ctx.stroke();
+
+  // Ligne d'arrivée (à droite)
+  ctx.setLineDash([10, 5]);
+  ctx.strokeStyle = '#ffff00';
   ctx.lineWidth = 5;
-  const finishAngle = -Math.PI / 2;
+  const finishAngle = 0;
   ctx.beginPath();
   ctx.moveTo(cx + Math.cos(finishAngle) * (rx - 22), cy + Math.sin(finishAngle) * (ry - 16));
   ctx.lineTo(cx + Math.cos(finishAngle) * (rx + 22), cy + Math.sin(finishAngle) * (ry + 16));
