@@ -143,7 +143,7 @@ function finishRace() {
 
   io.emit('phase', {
     phase: 'results',
-    ranking: ranking.slice(0, 3).map(h => ({ id: h.id, name: h.name })),
+    ranking: ranking.slice(0, 3).map(h => ({ id: h.id, name: h.name, color: h.color })),
     players: getPlayersList()
   });
 
