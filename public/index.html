@@ -292,6 +292,7 @@ combos += `<div class="odd-btn ${selected.has(id)?'selected':''}" style="${disab
       if (myPts < 10) {
        alert('Minimum 10 points pour miser');
       return;
+      }
       const id = b.dataset.id;
       if (selected.has(id)) {
         selected.delete(id);
