@@ -253,9 +253,20 @@ function startTimer(endsAt) {
 }
 
 function renderOdds() {
+  const myPts = +document.getElementById('myPoints').textContent || 0;
+  const canBet = myPts >= 10;
+
+  if (!canBet) {
+    document.getElementById('status').textContent = 'Pas assez de points (minimum 10)';
+    document.getElementById('status').style.color = '#ef476f';
+  } else {
+    document.getElementById('status').style.color = '';
+  }
+
   const mk = (type, key) => horses.map(h => {
     const id = `${type}-${h.id}`;
-    return `<div class="odd-btn ${selected.has(id)?'selected':''}" data-type="${type}" data-ids="${h.id}" data-odds="${h[key]}" data-id="${id}">
+    const disabled = !canBet ? 'opacity:0.4;pointer-events:none;' : '';
+    return `<div class="odd-btn ${selected.has(id)?'selected':''}" style="${disabled}" data-type="${type}" data-ids="${h.id}" data-odds="${h[key]}" data-id="${id}">
       <div style="color:${h.color}">#${h.id}</div><div class="val">${h[key]}</div>
     </div>`;
   }).join('');
