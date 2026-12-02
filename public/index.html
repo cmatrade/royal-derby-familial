@@ -278,7 +278,8 @@ function renderOdds() {
     for (let j = i+1; j < horses.length; j++) {
       const o = ((+horses[i].winOdds + +horses[j].winOdds) * (1.1 + Math.random()*0.8)).toFixed(1);
       const id = `q-${horses[i].id}-${horses[j].id}`;
-      combos += `<div class="odd-btn ${selected.has(id)?'selected':''}" data-type="quinella" data-ids="${horses[i].id},${horses[j].id}" data-odds="${o}" data-id="${id}">
+      const disabled = !canBet ? 'opacity:0.4;pointer-events:none;' : '';
+combos += `<div class="odd-btn ${selected.has(id)?'selected':''}" style="${disabled}" data-type="quinella" data-ids="${horses[i].id},${horses[j].id}" data-odds="${o}" data-id="${id}">
         <div>${horses[i].id}-${horses[j].id}</div><div class="val">${o}</div>
       </div>`;
     }
