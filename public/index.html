@@ -352,17 +352,21 @@ function drawTrack(ctx, W, H, isRace = false) {
   ctx.fillStyle = '#3d5c4a';
   ctx.fillRect(8, 6, W - 16, H * 0.22);
 
-  // Toit des tribunes
-  ctx.fillStyle = '#4a6b58';
-  ctx.fillRect(4, 2, W - 8, 8);
+    // Tribunes style hippodrome
+  ctx.fillStyle = '#1a3328';
+  ctx.fillRect(0, 0, W, H * 0.35);
+  ctx.fillStyle = '#2d4a3a';
+  ctx.fillRect(6, 8, W - 12, H * 0.24);
+  ctx.fillStyle = '#3d5c4a';
+  ctx.fillRect(6, 8, W - 12, 6);
 
-  // Spectateurs (plus visibles)
-  ctx.fillStyle = '#6b8a78';
-  for (let row = 0; row < 3; row++) {
-    for (let i = 0; i < 22; i++) {
-      const x = 16 + (W - 32) / 22 * i;
-      const y = 14 + row * 7;
-      ctx.fillRect(x, y, 4, 5);
+  // Spectateurs en rangées
+  for (let row = 0; row < 4; row++) {
+    ctx.fillStyle = row % 2 === 0 ? '#5a7a68' : '#4a6a58';
+    for (let i = 0; i < 26; i++) {
+      const x = 14 + (W - 28) / 26 * i;
+      const y = 18 + row * 6;
+      ctx.fillRect(x, y, 3, 4);
     }
   }
 
