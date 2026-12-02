@@ -67,9 +67,11 @@
   }
   #countdownOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:300; align-items:center; justify-content:center; }
   #countdownNum { font-size:6.5rem; font-weight:900; color:var(--gold); }
-  #resultsOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:220; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:1rem; }
-  #resultsOverlay h2 { font-size:2.2rem; color:var(--gold); margin-bottom:1rem; }
-  #resultsList { font-size:1.3rem; line-height:1.8; }
+  #resultsOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:220; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:1rem; overflow:hidden; }
+  #resultsOverlay h2 { font-size:2.2rem; color:var(--gold); margin-bottom:1rem; position:relative; z-index:2; }
+  #resultsList { font-size:1.3rem; line-height:1.8; position:relative; z-index:2; }
+  .confetti { position:absolute; width:8px; height:8px; opacity:0.8; animation:fall 3s linear infinite; }
+  @keyframes fall { to { transform:translateY(100vh) rotate(360deg); opacity:0; } }
   #winOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:310; align-items:center; justify-content:center; }
   .race-text { background:#0a1f16; margin:0.25rem 0.4rem; padding:0.45rem; border-radius:6px; font-size:0.75rem; max-height:110px; overflow-y:auto; }
   .horse-line.leader { color:var(--gold); font-weight:bold; }
@@ -108,17 +110,14 @@
       <div class="stake-btn" data-v="50">50</div>
       <div class="stake-btn" data-v="100">100</div>
     </div>
-    <div style="font-size:0.75rem;text-align:center;">Mise : <strong id="currentStake">20</strong></div>
-    <div id="currentBets" style="margin-top:0.3rem;font-size:0.7rem;color:#aaa;"></div>
+    <div style="font-size:0.8rem;text-align:center;">Mise : <strong id="currentStake">20</strong> pts</div>
+    <div id="currentBets" style="margin-top:0.3rem;font-size:0.75rem;color:#aaa;"></div>
   </div>
 </div>
 
-<div id="countdownOverlay"><div id="countdownNum">10</div></div>
-<div id="winOverlay" style="display:none;"><div id="winText">+0</div></div>
-<div id="resultsOverlay">
-  <h2>RÉSULTATS</h2>
-  <div id="resultsList"></div>
-</div>
+<div id="countdownOverlay"><div id="countdownNum">5</div></div>
+<div id="resultsOverlay"><h2>RÉSULTATS</h2><div id="resultsList"></div></div>
+<div id="winOverlay"><div id="winText" style="font-size:3rem;font-weight:900;color:#00e5a0;">+0</div></div>
 
 <script>
 const socket = io();
@@ -197,11 +196,25 @@ socket.on('phase', d => {
 
     const overlay = document.getElementById('resultsOverlay');
     const list = document.getElementById('resultsList');
-    let html = `<div style="margin-bottom:1rem; font-size:1.4rem;">
-      1er #${d.ranking[0].id} ${d.ranking[0].name}<br>
-      2e #${d.ranking[1].id} ${d.ranking[1].name}<br>
-      3e #${d.ranking[2].id} ${d.ranking[2].name}
-    </div>`;
+    const h2 = overlay.querySelector('h2');
+    h2.textContent = 'RÉSULTATS';
+
+    overlay.querySelectorAll('.confetti').forEach(c => c.remove());
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = ['#ffd166','#00e5a0','#ff6b35','#4ecdc4','#f72585'][i % 5];
+      c.style.animationDelay = Math.random() * 2 + 's';
+      overlay.appendChild(c);
+    }
+
+    let html = `<div style="margin-bottom:1rem; font-size:1.4rem;">`;
+    d.ranking.forEach((h, i) => {
+      const pos = ['1er','2e','3e'][i];
+      html += `<div style="color:${h.color || '#fff'}">${pos} #${h.id} ${h.name}</div>`;
+    });
+    html += `</div>`;
     if (d.players) {
       html += d.players.map(p => 
         `<div>${p.name} : ${p.points} pts ${p.lastGain > 0 ? '<span style="color:#00e5a0;">(+' + p.lastGain + ')</span>' : ''}</div>`
@@ -211,11 +224,13 @@ socket.on('phase', d => {
     overlay.style.display = 'flex';
 
     setTimeout(() => {
-      document.getElementById('resultsOverlay').querySelector('h2').textContent = 'À venir';
+      h2.textContent = 'À venir';
       list.innerHTML = '<div style="font-size:1.6rem; color:#ccc;">Préparation de la prochaine course...</div>';
+      overlay.querySelectorAll('.confetti').forEach(c => c.remove());
     }, 8000);
     setTimeout(() => {
       overlay.style.display = 'none';
+      h2.textContent = 'RÉSULTATS';
     }, 12000);
   }
   if (d.players) updatePlayers(d.players);
@@ -328,27 +343,10 @@ socket.on('betConfirmed', d => {
   document.getElementById('currentBets').innerHTML = d.bets.map(b => `• ${b.type} ${b.horses.join('-')} (${b.stake})`).join('<br>');
 });
 
-const canvas = document.getElementById('trackCanvas');
-const ctx = canvas ? canvas.getContext('2d') : null;
-
-function resize() {
-  if (!canvas || !ctx) return;
-  const r = canvas.getBoundingClientRect();
-  canvas.width = r.width || 300;
-  canvas.height = r.height || 160;
-  clearTrack();
-}
-resize();
-window.addEventListener('resize', resize);
-
-function clearTrack() {
-  if (!canvas || !ctx) return;
-  const W = canvas.width, H = canvas.height;
-  if (!W || !H) return;
-
+function drawTrack(ctx, W, H) {
   ctx.clearRect(0, 0, W, H);
   ctx.strokeStyle = '#8b6914';
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 14;
   const cx = W / 2, cy = H / 2;
   const rx = Math.min(W * 0.42, H * 0.46);
   const ry = rx * 0.55;
@@ -356,7 +354,14 @@ function clearTrack() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-    // Ligne de départ (en haut)
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx - i * 6, ry - i * 3.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   ctx.setLineDash([6, 4]);
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 3;
@@ -366,16 +371,42 @@ function clearTrack() {
   ctx.lineTo(cx + Math.cos(startAngle) * (rx + 18), cy + Math.sin(startAngle) * (ry + 12));
   ctx.stroke();
 
-  // Ligne d'arrivée (à droite)
   ctx.setLineDash([10, 5]);
   ctx.strokeStyle = '#ffff00';
   ctx.lineWidth = 5;
   const finishAngle = 0;
+  const fx = cx + Math.cos(finishAngle) * rx;
+  const fy = cy + Math.sin(finishAngle) * ry;
   ctx.beginPath();
   ctx.moveTo(cx + Math.cos(finishAngle) * (rx - 22), cy + Math.sin(finishAngle) * (ry - 16));
   ctx.lineTo(cx + Math.cos(finishAngle) * (rx + 22), cy + Math.sin(finishAngle) * (ry + 16));
   ctx.stroke();
   ctx.setLineDash([]);
+
+  ctx.fillStyle = '#ffff00';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('ARRIVÉE', fx + 8, fy - 4);
+  ctx.beginPath();
+  ctx.moveTo(fx + 4, fy - 14);
+  ctx.lineTo(fx + 4, fy + 6);
+  ctx.strokeStyle = '#ffff00';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(fx + 4, fy - 14);
+  ctx.lineTo(fx + 16, fy - 8);
+  ctx.lineTo(fx + 4, fy - 2);
+  ctx.fill();
+
+  return { cx, cy, rx, ry };
+}
+
+function clearTrack() {
+  if (!canvas || !ctx) return;
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) return;
+  drawTrack(ctx, W, H);
 
   const ads = [
     "Température : 18°C — Piste souple",
@@ -395,38 +426,23 @@ function clearTrack() {
   ctx.textAlign = 'center';
   ctx.fillText(ad, W/2, H - 13);
 }
+
+const canvas = document.getElementById('trackCanvas');
+const ctx = canvas ? canvas.getContext('2d') : null;
+
+function resize() {
+  if (!canvas || !ctx) return;
+  const r = canvas.getBoundingClientRect();
+  canvas.width = r.width || 300;
+  canvas.height = r.height || 160;
+  clearTrack();
+}
+resize();
+window.addEventListener('resize', resize);
+
 socket.on('raceProgress', data => {
   const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = '#8b6914';
-  ctx.lineWidth = 10;
-  const cx = W / 2, cy = H / 2;
-  const rx = Math.min(W * 0.42, H * 0.46);
-  const ry = rx * 0.55;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Ligne de départ (blanc, en haut)
-  ctx.setLineDash([6, 4]);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 3;
-  const startAngle = -Math.PI / 2;
-  ctx.beginPath();
-  ctx.moveTo(cx + Math.cos(startAngle) * (rx - 18), cy + Math.sin(startAngle) * (ry - 12));
-  ctx.lineTo(cx + Math.cos(startAngle) * (rx + 18), cy + Math.sin(startAngle) * (ry + 12));
-  ctx.stroke();
-
-  // Ligne d'arrivée (jaune, à droite)
-  ctx.setLineDash([10, 5]);
-  ctx.strokeStyle = '#ffff00';
-  ctx.lineWidth = 5;
-  const finishAngle = 0;
-  ctx.beginPath();
-  ctx.moveTo(cx + Math.cos(finishAngle) * (rx - 22), cy + Math.sin(finishAngle) * (ry - 16));
-  ctx.lineTo(cx + Math.cos(finishAngle) * (rx + 22), cy + Math.sin(finishAngle) * (ry + 16));
-  ctx.stroke();
-  ctx.setLineDash([]);
+  const { cx, cy, rx, ry } = drawTrack(ctx, W, H);
 
   data.forEach(h => {
     let visualProgress = h.progress;
@@ -444,6 +460,15 @@ socket.on('raceProgress', data => {
 
     const x = cx + Math.cos(horsePositions[h.id]) * rx;
     const y = cy + Math.sin(horsePositions[h.id]) * ry;
+
+    if (h.finished) {
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
     ctx.fillStyle = h.color;
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, Math.PI*2);
@@ -468,6 +493,7 @@ socket.on('raceProgress', data => {
   document.getElementById('raceText').innerHTML = sorted.map((h,i) => 
     `<div class="horse-line ${i===0?'leader':''}">#${h.id} ${h.name} — ${(h.progress*100).toFixed(0)}%</div>`
   ).join('');
-});</script>
+});
+</script>
 </body>
 </html>
