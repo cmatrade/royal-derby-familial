@@ -179,31 +179,27 @@ io.on('connection', (socket) => {
   });
 
   socket.on('placeBet', (bet) => {
-    const player = gameState.players[socket.id];
-    if (!player || gameState.phase !== 'betting') return;
+  const player = gameState.players[socket.id];
+  if (!player || gameState.phase !== 'betting') return;
 
-    if (bet.remove) {
-      const idx = player.bets.findIndex(b => 
-        b.type === bet.type && 
-        JSON.stringify(b.horses) === JSON.stringify(bet.horses)
-      );
-      if (idx !== -1) {
-        player.points += player.bets[idx].stake;
-        player.bets.splice(idx, 1);
-      }
-    } else {
-      if (bet.stake > player.points) return socket.emit('error', 'Pas assez de points');
-      player.points -= bet.stake;
-      player.bets.push(bet);
+  if (bet.remove) {
+    const idx = player.bets.findIndex(b => 
+      b.type === bet.type && 
+      JSON.stringify(b.horses) === JSON.stringify(bet.horses)
+    );
+    if (idx !== -1) {
+      player.points += player.bets[idx].stake;
+      player.bets.splice(idx, 1);
     }
+  } else {
+    if (player.points < 10) return socket.emit('error', 'Minimum 10 points pour miser');
+    if (bet.stake > player.points) return socket.emit('error', 'Pas assez de points');
+    player.points -= bet.stake;
+    player.bets.push(bet);
+  }
 
-    socket.emit('betConfirmed', { points: player.points, bets: player.bets });
-    io.emit('playersUpdate', getPlayersList());
-  });
-
-  socket.on('disconnect', () => {
-    delete gameState.players[socket.id];
-    io.emit('playersUpdate', getPlayersList());
+  socket.emit('betConfirmed', { points: player.points, bets: player.bets });
+  io.emit('playersUpdate', getPlayersList());
   });
 });
 
