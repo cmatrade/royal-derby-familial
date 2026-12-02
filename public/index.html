@@ -343,8 +343,24 @@ socket.on('betConfirmed', d => {
   document.getElementById('currentBets').innerHTML = d.bets.map(b => `• ${b.type} ${b.horses.join('-')} (${b.stake})`).join('<br>');
 });
 
-function drawTrack(ctx, W, H) {
+function drawTrack(ctx, W, H, isRace = false) {
   ctx.clearRect(0, 0, W, H);
+
+  // Tribunes en arrière-plan
+  ctx.fillStyle = '#1e3a2f';
+  ctx.fillRect(0, 0, W, H * 0.28);
+  ctx.fillStyle = '#2a4a3a';
+  ctx.fillRect(0, H * 0.18, W, H * 0.1);
+
+  // Spectateurs (petites silhouettes)
+  ctx.fillStyle = '#3d5a4a';
+  for (let i = 0; i < 28; i++) {
+    const x = (W / 28) * i + 4;
+    const h = 6 + Math.random() * 4;
+    ctx.fillRect(x, H * 0.12 - h, 3, h);
+  }
+
+  // Piste
   ctx.strokeStyle = '#8b6914';
   ctx.lineWidth = 14;
   const cx = W / 2, cy = H / 2;
@@ -354,6 +370,7 @@ function drawTrack(ctx, W, H) {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Bandes intérieures légères
   ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 2;
   for (let i = 1; i <= 3; i++) {
@@ -362,6 +379,7 @@ function drawTrack(ctx, W, H) {
     ctx.stroke();
   }
 
+  // Ligne de départ (blanc, en haut)
   ctx.setLineDash([6, 4]);
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 3;
@@ -371,6 +389,7 @@ function drawTrack(ctx, W, H) {
   ctx.lineTo(cx + Math.cos(startAngle) * (rx + 18), cy + Math.sin(startAngle) * (ry + 12));
   ctx.stroke();
 
+  // Ligne d'arrivée (jaune, à droite) + texte ARRIVÉE
   ctx.setLineDash([10, 5]);
   ctx.strokeStyle = '#ffff00';
   ctx.lineWidth = 5;
@@ -383,6 +402,7 @@ function drawTrack(ctx, W, H) {
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // Petit drapeau / texte ARRIVÉE
   ctx.fillStyle = '#ffff00';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'left';
